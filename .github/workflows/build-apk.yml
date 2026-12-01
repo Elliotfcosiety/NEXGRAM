@@ -39,6 +39,7 @@ jobs:
           echo "SDKMANAGER=$SDKMAN" >> "$GITHUB_ENV"
       - name: Accept Android licenses and install build packages
         run: |
+          SDKMANAGER=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.1" "ndk;21.4.7075529" "cmake;3.10.2"
       - name: Prepare app branding and build configuration
