@@ -41,7 +41,7 @@ jobs:
         run: |
           SDKMANAGER=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
           yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.1" "ndk;21.4.7075529" "cmake;3.10.2"
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.1" "ndk;21.4.7075529" "cmake;3.22.1"
       - name: Prepare app branding and build configuration
         working-directory: upstream
         run: |
