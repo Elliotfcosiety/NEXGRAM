@@ -54,7 +54,6 @@ jobs:
               "project_number": "000000000000",
               "project_id": "nexgram-build-placeholder",
               "storage_bucket": "nexgram-build-placeholder.appspot.com"
-            }
             },
             "client": [{
               "client_info": {
