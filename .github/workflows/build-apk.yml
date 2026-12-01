@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
       - name: Checkout NEXGRAM workflow
@@ -40,6 +40,8 @@ jobs:
         working-directory: upstream
         run: |
           sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.nexgram.messenger/' gradle.properties
+          sed -i 's/<string name="AppName">Telegram<\//<string name="AppName">NEXGRAM<\//g' TMessagesProj/src/main/res/values/strings.xml
+          sed -i 's/<string name="AppNameBeta">Telegram Beta<\//<string name="AppNameBeta">NEXGRAM Beta<\//g' TMessagesProj/src/main/res/values/strings.xml
           mkdir -p TMessagesProj/config
           keytool -genkeypair -v -keystore TMessagesProj/config/extera.jks -storepass nexgram-temp-pass -keypass nexgram-temp-pass -alias nexgram -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NEXGRAM, OU=Mobile, O=NEXGRAM, L=Unknown, S=Unknown, C=DE"
           cat > API_KEYS <<'EOF'
