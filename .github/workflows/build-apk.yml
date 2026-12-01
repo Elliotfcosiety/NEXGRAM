@@ -49,6 +49,7 @@ jobs:
           sed -i 's/<string name="AppName">Telegram<\//<string name="AppName">NEXGRAM<\//g' TMessagesProj/src/main/res/values/strings.xml
           sed -i 's/<string name="AppNameBeta">Telegram Beta<\//<string name="AppNameBeta">NEXGRAM Beta<\//g' TMessagesProj/src/main/res/values/strings.xml
           mkdir -p TMessagesProj/config
+          rm -f TMessagesProj/config/extera.jks
           keytool -genkeypair -v -keystore TMessagesProj/config/extera.jks -storepass nexgram-temp-pass -keypass nexgram-temp-pass -alias nexgram -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NEXGRAM, OU=Mobile, O=NEXGRAM, L=Unknown, S=Unknown, C=DE"
           cat > API_KEYS <<'EOF'
           APP_ID = 6
