@@ -1,0 +1,81 @@
+name: Build NEXGRAM APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout NEXGRAM workflow
+        uses: actions/checkout@v4
+
+      - name: Checkout AyuGram base source
+        uses: actions/checkout@v4
+        with:
+          repository: afaser/AyuGram
+          ref: rewrite
+          path: upstream
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build packages
+        run: |
+          sdkmanager "platforms;android-33" "build-tools;33.0.1" "ndk;21.4.7075529" "cmake;3.10.2"
+
+      - name: Prepare app branding and build configuration
+        working-directory: upstream
+        run: |
+          sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.nexgram.messenger/' gradle.properties
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair -v -keystore TMessagesProj/config/extera.jks -storepass nexgram-temp-pass -keypass nexgram-temp-pass -alias nexgram -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NEXGRAM, OU=Mobile, O=NEXGRAM, L=Unknown, S=Unknown, C=DE"
+          cat > API_KEYS <<'EOF'
+          APP_ID = 6
+          APP_HASH = "eb06d4abfb49dc3eeb1aeb98ae0f581e"
+          MAPS_V2_API = "AIzaSyNEXGRAM_BUILD_PLACEHOLDER"
+          SIGNING_KEY_PASSWORD = nexgram-temp-pass
+          SIGNING_KEY_ALIAS = nexgram
+          SIGNING_KEY_STORE_PASSWORD = nexgram-temp-pass
+          EOF
+          cat > TMessagesProj/google-services.json <<'EOF'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "nexgram-build-placeholder",
+              "storage_bucket": "nexgram-build-placeholder.appspot.com"
+            },
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                "android_client_info": { "package_name": "com.nexgram.messenger" }
+              },
+              "api_key": [{ "current_key": "placeholder-key" }]
+            }],
+            "configuration_version": "1"
+          }
+          EOF
+
+      - name: Build universal APK
+        working-directory: upstream
+        run: ./gradlew assembleAfat --no-daemon --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXGRAM-universal-apk
+          path: upstream/TMessagesProj/build/outputs/apk/**/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
