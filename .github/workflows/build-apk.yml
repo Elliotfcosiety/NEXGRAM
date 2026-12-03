@@ -78,6 +78,39 @@ jobs:
             "configuration_version": "1"
           }
           EOF
+      - name: Disable unconfigured Firebase startup (keep Telegram core)
+        working-directory: upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java")
+          s = p.read_text()
+          s = s.replace("        app.initFirebase();", "        // NEXGRAM: Firebase is not configured; do not initialize Analytics/Crashlytics.")
+          s = s.replace("        app.initPushServices();", "        // NEXGRAM: FCM is disabled until a real Firebase project is configured.")
+          p.write_text(s)
+          manifest = Path("TMessagesProj/src/main/AndroidManifest.xml")
+          m = manifest.read_text()
+          marker = '    <application\n'
+          removal = '''    <application
+                  '''
+          if marker not in m:
+              raise SystemExit("Application manifest element not found")
+          provider_removals = """        <provider
+              android:name="com.google.firebase.provider.FirebaseInitProvider"
+              tools:node="remove" />
+          <provider
+              android:name="com.google.firebase.crashlytics.CrashlyticsInitProvider"
+              tools:node="remove" />
+          <meta-data
+              android:name="firebase_analytics_collection_deactivated"
+              android:value="true" />
+          <meta-data
+              android:name="firebase_crashlytics_collection_enabled"
+              android:value="false" />
+          """
+          m = m.replace(marker, marker + provider_removals, 1)
+          manifest.write_text(m)
+          PY
       - name: Build universal APK
         working-directory: upstream
         run: ./gradlew assembleAfat --no-daemon --stacktrace
