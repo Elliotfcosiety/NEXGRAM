@@ -108,7 +108,7 @@ jobs:
               android:name="firebase_crashlytics_collection_enabled"
               android:value="false" />
           """
-          m = m.replace(marker, marker + provider_removals, 1)
+          m = m.replace(marker, marker + '\\n' + provider_removals, 1)
           manifest.write_text(m)
           PY
       - name: Build universal APK
