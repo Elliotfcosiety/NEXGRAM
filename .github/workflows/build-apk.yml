@@ -59,6 +59,8 @@ jobs:
           SIGNING_KEY_ALIAS = nexgram
           SIGNING_KEY_STORE_PASSWORD = nexgram-temp-pass
           EOF
+          # Crash reports are disabled: this fork has no Firebase project configured.
+          sed -i '/<application/a\        <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />' TMessagesProj/src/main/AndroidManifest.xml
           cat > TMessagesProj/google-services.json <<'EOF'
           {
             "project_info": {
@@ -71,7 +73,7 @@ jobs:
                 "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
                 "android_client_info": { "package_name": "com.nexgram.messenger" }
               },
-              "api_key": [{ "current_key": "placeholder-key" }]
+              "api_key": [{ "current_key": "AIzaSyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }]
             }],
             "configuration_version": "1"
           }
